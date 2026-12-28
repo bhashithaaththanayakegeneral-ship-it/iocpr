@@ -8,7 +8,8 @@
    data-work="3"        Project previews */
 (function () {
   const UI = window.IOCPR_UI;
-  const PROJECTS = window.IOCPR_PROJECTS;
+  const CATALOG = window.IOCPR_PROJECTS;
+  const PROJECTS = CATALOG.listed();
   if (!window.WP || !UI) return;
 
   const LEADERS = {
@@ -54,8 +55,8 @@
       const { photo, photoProject, photoId } = el.dataset;
       let hit = photo && media.find((m) => m.project.toLowerCase() === photo.toLowerCase());
       if (!hit && photoProject) {
-        const project = PROJECTS.match(photoProject);
-        const photos = project ? PROJECTS.photos(project, media) : [];
+        const project = CATALOG.match(photoProject);
+        const photos = project ? CATALOG.photos(project, media) : [];
         hit = photos.find((m) => String(m.id) === photoId) || photos[0];
       }
       place(el, hit);
@@ -67,12 +68,12 @@
     });
 
     /* A project whose photos are not uploaded yet gives its place to the next one. */
-    if (featured.some((p) => !PROJECTS.photos(p, media).length)) {
-      featured = PROJECTS.filter((p) => PROJECTS.photos(p, media).length).slice(0, workCount);
+    if (featured.some((p) => !CATALOG.photos(p, media).length)) {
+      featured = PROJECTS.filter((p) => CATALOG.photos(p, media).length).slice(0, workCount);
       showWork();
     }
     featured.forEach((p) => {
-      const photo = PROJECTS.photos(p, media)[0];
+      const photo = CATALOG.photos(p, media)[0];
       const slot = work.querySelector(`[data-work-photo="${p.slug}"]`);
       if (photo && slot) slot.innerHTML = `<img ${UI.imgAttrs(photo, "(max-width: 640px) 100vw, 60vw")} alt="" loading="lazy" decoding="async" />`;
     });

@@ -58,19 +58,25 @@ BMICH 27 July | home | hero
 - `Lakma Medura` *(Crime Prevention Training Workshop)*
 - `NavaDisha` *(International Conference on Youth Crime Prevention and Rehabilitation, India)*
 - `Maris Stella` *(Youth Educational and Awareness Programme)*
+- `Wattala School` *(Workshop on Child & Youth Safety, Cyber Law and Drug Prevention)*
 - `Wanatha Research` *(Domestic Violence Among Urban Slum Dwellers study)*
+- `Law College` *(MANURAWA 2026: Human Rights Law Journal Partnership)*
+- `Battaramulla Meeting` *(Special Meeting of Directors and Members)*
 
 Use the **exact same** name for every photo in that project.
 
 ### Photos linked by file name
 
-Three projects also pick up photos by their WordPress **Title**, so these need no Alt Text:
+Six projects also pick up photos by their WordPress **Title**, so these need no Alt Text:
 
 | Title | Project |
 |-------|---------|
-| `india (1)`, `india (2)`, ... | International Conference on Youth Crime Prevention and Rehabilitation |
+| `india (1)`, `india (2)`, `india-9 (1)`, ... | International Conference on Youth Crime Prevention and Rehabilitation |
 | `Schoolevent (1)`, `Schoolevent (2)`, … | Youth Educational and Awareness Programme |
+| `wattala school (1)`, `wattala school (2)`, ... | Workshop on Child & Youth Safety, Cyber Law and Drug Prevention |
 | `research (1)`, `research (2)`, … | Domestic Violence Among Urban Slum Dwellers study |
+| `lawcollage (1)`, `lawcollage (2)`, … | MANURAWA 2026: Human Rights Law Journal Partnership |
+| `meetingbat (1)`, `meetingbat (2)`, … | Special Meeting of Directors and Members |
 
 If a photo has a project name in its Alt Text, the Alt Text is used instead. For a
 **different** school event or research project, use a new file name so the photos do not mix.
@@ -233,7 +239,63 @@ Use `| home | hero` on only **1–2** strongest photos.
 
 ---
 
-## 8. Need help?
+## 9. Adding a course
+
+The Courses page (`/courses`) has two sections:
+
+- **Upcoming** — the end date is today or later (Asia/Colombo)
+- **Previous** — the end date has passed, or the programme has no future date
+
+The Courses page shows the previous-course flyer programmes. Workshops and other initiatives already listed on the Projects page stay on Projects and are not repeated on Courses.
+
+### A new course, without editing the website
+
+1. In WordPress, create a category with the slug **`courses`** (Posts → Categories). The slug must be exactly `courses`.
+2. Add a post in that category.
+3. Set the title, a short excerpt, and a featured image.
+4. Put the schedule at the top of the post, one fact per line:
+
+```text
+Date: 12 April 2027
+End: 13 April 2027
+Time: 09:00
+Duration: 2 days
+Location: BMICH, Colombo
+Format: In person
+Deadline: 1 April 2027
+Register: https://example.com/register
+Status: open
+Type: Training
+Photos: Kolonna
+Highlights:
+- What participants will take away
+- A second highlight
+---
+A longer description can go under the line of three dashes.
+```
+
+| Line | Required? | What it does |
+|------|-----------|----------------|
+| Date | Yes, for Upcoming | First day. `12 April 2027`, `2027-04-12`, or `23–26 October 2027` |
+| End | No | Last day. If omitted, Date is a single day |
+| Time | No | Start time, `09:00` or `9:00 AM` |
+| Duration | No | Shown as written. A multi-day date also fills this in |
+| Location | No | Venue. Use `Online` for an online course |
+| Format | No | `In person`, `Online`, or `Hybrid` |
+| Deadline | No | Last day registration stays open |
+| Register | No | Shown only while the course is upcoming, status is open, and the deadline has not passed. Use a full `https://` link, `mailto:iocproffice@gmail.com`, or the word `contact` to open the website contact form |
+| Status | No | `open`, `closed`, `full`, `cancelled`, `completed`, or `upcoming` |
+| Type | No | Category label on the card |
+| Photos | No | A project name from this guide (`Kolonna`, `Negombo`, …) so that project’s photographs appear |
+| Highlights | No | Lines starting with `- ` |
+
+`Register` is omitted, or status is `closed` / `full`, or the deadline has passed: the card offers **View details** only.
+
+A course whose date has passed never stays under Upcoming, even if status still says open.
+
+Posts in the `courses` category do not also appear on the News page.
+
+## 10. Need help?
 
 If photos don’t show after upload:
 

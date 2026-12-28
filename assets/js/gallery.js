@@ -5,7 +5,8 @@
   const mount = document.querySelector("[data-gallery]");
   if (!mount) return;
   const { esc, imgAttrs, lightbox } = window.IOCPR_UI;
-  const PROJECTS = window.IOCPR_PROJECTS;
+  const CATALOG = window.IOCPR_PROJECTS;
+  const PROJECTS = CATALOG.listed();
   const PAGE = 25;
 
   const filters = document.querySelector("[data-gallery-filters]");
@@ -19,7 +20,7 @@
   let list = [];
   let shown = 0;
 
-  const captionOf = (m) => PROJECTS.match(m.project)?.name || "";
+  const captionOf = (m) => CATALOG.match(m.project)?.name || "";
 
   function addPage() {
     const next = list.slice(shown, shown + PAGE);
@@ -38,7 +39,7 @@
   }
 
   function select(slug) {
-    list = PROJECTS.photos(PROJECTS.find((p) => p.slug === slug), all);
+    list = CATALOG.photos(PROJECTS.find((p) => p.slug === slug), all);
     shown = 0;
     mount.innerHTML = "";
     addPage();
@@ -57,7 +58,7 @@
 
   (async () => {
     all = await window.WP.mediaForGallery();
-    const tabs = PROJECTS.filter((p) => PROJECTS.photos(p, all).length);
+    const tabs = PROJECTS.filter((p) => CATALOG.photos(p, all).length);
     if (!tabs.length) {
       mount.outerHTML = `<div class="empty"><h2>Photos are unavailable right now</h2><p>Please try again in a few minutes, or read about our work on the projects page.</p><a class="btn btn--primary" href="projects.html">See our projects</a></div>`;
       return;

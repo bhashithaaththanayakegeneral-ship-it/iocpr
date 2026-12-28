@@ -13,9 +13,8 @@
   const NAV = [
     ["about.html", "About", "about", "nav.about"],
     ["programs.html", "Programmes", "programs", "nav.programs"],
+    ["courses.html", "Courses", "courses", "nav.courses"],
     ["projects.html", "Projects", "projects", "nav.projects"],
-    ["impact.html", "Impact", "impact", "nav.impact"],
-    ["news.html", "News", "news", "nav.news"],
     ["gallery.html", "Gallery", "gallery", "nav.gallery"],
     ["contact.html", "Contact", "contact", "nav.contact"],
   ];
@@ -89,6 +88,7 @@
           <ul class="foot-links">
             <li><a href="about.html" data-i18n="footer.aboutUs">About us</a></li>
             <li><a href="programs.html" data-i18n="footer.ourPrograms">Our programmes</a></li>
+            <li><a href="courses.html" data-i18n="nav.courses">Courses</a></li>
             <li><a href="projects.html" data-i18n="nav.projects">Projects</a></li>
             <li><a href="impact.html" data-i18n="footer.ourImpact">Our impact</a></li>
             <li><a href="news.html" data-i18n="footer.newsHighlights">News &amp; highlights</a></li>
@@ -235,7 +235,7 @@
 
     const track = root.querySelector(".carousel__track");
     if (zoom) {
-      const items = images.map((m) => ({ src: m.src, alt: m.alt, caption: label }));
+      const items = images.map((m) => ({ src: m.src, alt: m.alt, caption: m.caption ?? label }));
       track.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-zoom]");
         if (btn) lightbox(items, Number(btn.dataset.zoom));

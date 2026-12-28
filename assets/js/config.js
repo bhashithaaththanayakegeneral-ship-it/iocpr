@@ -7,6 +7,9 @@ window.IOCPR = {
   CF7: {
     formId: "3626",
   },
+  /* Photos that stay in WordPress but never show on the site.
+     Use the file name without its size (-1024x681) or extension (.jpg). */
+  HIDDEN_PHOTOS: ["PHOTO-2026-07-28-21-41-02-7"],
   ORG: {
     name: "IOCPR",
     full: "International Organization for Crime Prevention and Rehabilitation",

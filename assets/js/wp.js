@@ -53,8 +53,11 @@
 
   /* Only keep real IOCPR programme photos.
      Drops Woo placeholders, Avada/theme demo stock, and brand logo assets. */
+  const hidden = new Set((window.IOCPR.HIDDEN_PHOTOS || []).map((n) => n.toLowerCase()));
   const isGalleryWorthy = (url) => {
     if (!url) return false;
+    const file = url.split("/").pop().replace(/\.\w+$/, "").replace(/-scaled$/, "").toLowerCase();
+    if (hidden.has(file) || hidden.has(file.replace(/-1$/, ""))) return false; /* "-1" is a second upload */
     // Real IOCPR uploads live under 2026/ and later; theme demo stock is under 2025/
     if (!(Number((/\/uploads\/(\d{4})\//i.exec(url) || [])[1]) >= 2026)) return false;
     if (/woocommerce-placeholder/i.test(url)) return false;
@@ -187,7 +190,10 @@
     const meta = parseAltMeta(rawAlt);
     const title = strip(m.title?.rendered);
     /* Alt Text decides the project; numbered titles such as "research (4)" are the fallback. */
-    const project = meta.project || window.IOCPR_PROJECTS?.matchTitle(title)?.altKey || "";
+    const project = meta.project
+      || window.IOCPR_PROJECTS?.matchTitle(title)?.altKey
+      || window.IOCPR_PROJECTS?.matchFile(m.source_url)?.altKey
+      || "";
     const reserved = isReservedAlt(project);
     return {
       id: m.id,
@@ -213,20 +219,34 @@
     };
   };
 
+  /* Courses are WordPress posts in the "courses" category. Cached so News
+     can skip them and the Courses page can read them once. */
+  let courseCatPromise = null;
+  function courseCategoryId() {
+    if (!courseCatPromise) {
+      courseCatPromise = get("/wp/v2/categories", { slug: "courses", _fields: "id,slug,count" })
+        .then((data) => (Array.isArray(data) && data[0]?.id) || 0)
+        .catch(() => 0);
+    }
+    return courseCatPromise;
+  }
+
   window.WP = {
     decode,
     strip,
 
-    /* Latest blog posts with featured image, author and category */
+    /* Latest blog posts with featured image, author and category.
+       Posts filed under Courses stay on the Courses page. */
     async posts(perPage = 6) {
+      const courseId = await courseCategoryId();
       const data = await get("/wp/v2/posts", {
         per_page: perPage,
         _embed: "wp:featuredmedia,wp:term",
-        _fields: "id,slug,date,link,title,excerpt,_links,_embedded",
+        _fields: "id,slug,date,link,title,excerpt,categories,_links,_embedded",
       });
       if (!Array.isArray(data)) return [];
       /* "Hello world!" is the sample post every new WordPress install creates. */
-      return data.filter((p) => p.slug !== "hello-world").map((p) => {
+      return data.filter((p) => p.slug !== "hello-world" && !(courseId && (p.categories || []).includes(courseId))).map((p) => {
         const media = p._embedded?.["wp:featuredmedia"]?.[0];
         const terms = p._embedded?.["wp:term"]?.[0] || [];
         return {
@@ -323,6 +343,41 @@
       return imgs
         .filter((m) => m.aboutHero)
         .sort((a, b) => (a.heroRank || 99) - (b.heroRank || 99));
+    },
+
+    /* Course posts — category slug "courses". Empty until an editor creates it.
+       Scheduling fields are read from the post body by courses.js. */
+    async coursePosts() {
+      const courseId = await courseCategoryId();
+      if (!courseId) return [];
+      const data = await get("/wp/v2/posts", {
+        categories: courseId,
+        per_page: 100,
+        _embed: "wp:featuredmedia",
+        _fields: "id,slug,date,link,title,excerpt,content,_links,_embedded",
+      });
+      if (!Array.isArray(data)) return [];
+      return data.filter((p) => p.slug !== "hello-world").map((p) => {
+        const media = p._embedded?.["wp:featuredmedia"]?.[0];
+        const thumb = media?.media_details?.sizes?.medium_large?.source_url
+          || media?.media_details?.sizes?.large?.source_url
+          || media?.source_url
+          || null;
+        return {
+          id: p.id,
+          slug: p.slug,
+          link: p.link,
+          title: strip(p.title?.rendered),
+          excerpt: strip(p.excerpt?.rendered),
+          html: p.content?.rendered || "",
+          image: media?.source_url && thumb ? {
+            src: media.source_url,
+            thumb,
+            srcset: "",
+            alt: strip(media.alt_text) || strip(p.title?.rendered),
+          } : null,
+        };
+      });
     },
 
     /* A single page's rendered content by slug (optional, for prose pages) */

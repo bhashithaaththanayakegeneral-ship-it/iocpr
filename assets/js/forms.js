@@ -115,6 +115,13 @@
     });
   });
 
+  /* Courses link here with ?subject= when registration uses the contact form. */
+  const preset = new URLSearchParams(location.search).get("subject");
+  if (preset) {
+    const input = document.querySelector('form[data-form] [name="your-subject"]');
+    if (input && !input.value) input.value = preset.slice(0, 180);
+  }
+
   /* Get Involved: #volunteer, #partner and #fundraise pre-select that choice. */
   const pick = () => {
     const radio = document.querySelector(`input[name=role][data-path="${CSS.escape(location.hash.slice(1))}"]`);

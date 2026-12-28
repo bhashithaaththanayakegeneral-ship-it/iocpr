@@ -4,7 +4,8 @@
   const mount = document.querySelector("[data-projects]");
   if (!mount) return;
   const { esc, icon, carousel, wireDialog } = window.IOCPR_UI;
-  const PROJECTS = window.IOCPR_PROJECTS;
+  const CATALOG = window.IOCPR_PROJECTS;
+  const PROJECTS = CATALOG.listed();
 
   mount.innerHTML = PROJECTS.map(
     (p, i) => `
@@ -17,7 +18,7 @@
           <p class="project__where">${icon("pin")}<span>${esc(p.meta)}</span></p>
           ${p.story ? `<div class="btn-row project__more">
             <button type="button" class="btn btn--secondary" data-story="${p.slug}" data-story-lang="en" aria-label="Read the full story: ${esc(p.name)}">Read the full story</button>
-            <button type="button" class="btn btn--secondary" data-story="${p.slug}" data-story-lang="si" lang="si" aria-label="සිංහලෙන් කියවන්න: ${esc(p.story.si.title)}">සිංහලෙන් කියවන්න</button>
+            ${p.story.si ? `<button type="button" class="btn btn--secondary" data-story="${p.slug}" data-story-lang="si" lang="si" aria-label="සිංහලෙන් කියවන්න: ${esc(p.story.si.title)}">සිංහලෙන් කියවන්න</button>` : ""}
           </div>` : ""}
         </div>
       </article>`
@@ -25,7 +26,7 @@
 
   /* Full write-ups open in one shared reader dialog. */
   const block = (b) => Array.isArray(b)
-    ? `<ul class="reader__list">${b.map(([name, role]) => `<li><b>${esc(name)}</b>${esc(role)}</li>`).join("")}</ul>`
+    ? `<ul class="reader__list">${b.map((x) => `<li>${Array.isArray(x) ? `<b>${esc(x[0])}</b>${esc(x[1])}` : esc(x)}</li>`).join("")}</ul>`
     : `<p>${esc(b)}</p>`;
   const reader = document.createElement("dialog");
   reader.className = "reader";
@@ -53,7 +54,7 @@
     const media = await window.WP.mediaAll();
     PROJECTS.forEach((p, i) => {
       const root = mount.querySelector(`[data-photos="${p.slug}"]`);
-      const photos = PROJECTS.photos(p, media);
+      const photos = CATALOG.photos(p, media);
       if (!photos.length) { root.hidden = true; return; }
       carousel(root, photos, { label: p.name, sizes: i ? "(max-width: 640px) 100vw, 50vw" : "(max-width: 900px) 100vw, 60vw", eager: i === 0, zoom: true });
     });

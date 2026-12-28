@@ -4,7 +4,8 @@
   const mount = document.querySelector("[data-news]");
   if (!mount) return;
   const { esc, icon, imgAttrs } = window.IOCPR_UI;
-  const PROJECTS = window.IOCPR_PROJECTS;
+  const CATALOG = window.IOCPR_PROJECTS;
+  const PROJECTS = CATALOG.listed();
 
   const fmtDate = (iso) => {
     const d = new Date(iso);
@@ -40,7 +41,7 @@
           <div><h3>${esc(p.name)}</h3><p class="news-meta">${esc(p.meta)}</p></div>${icon("arrow")}</a></li>`).join("")}</ul>`;
     const media = await window.WP.mediaAll();
     picks.forEach((p) => {
-      const hit = PROJECTS.photos(p, media)[0];
+      const hit = CATALOG.photos(p, media)[0];
       if (hit) mount.querySelector(`[data-pick="${p.slug}"]`).innerHTML = `<img ${imgAttrs(hit, "140px")} alt="" loading="lazy" />`;
     });
   }

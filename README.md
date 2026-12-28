@@ -20,6 +20,7 @@ iocpr-web/
 ├── index.html            # Home
 ├── about.html            # Story, mission, vision, values, leadership messages
 ├── programs.html         # The six core programmes
+├── courses.html          # Upcoming and previous courses
 ├── projects.html         # Projects with photo carousels
 ├── impact.html           # How impact is measured
 ├── gallery.html          # Live photo gallery (WordPress media)
@@ -39,6 +40,7 @@ iocpr-web/
         ├── ui.js            # Header/footer, menu, carousel, lightbox, dialogs
         ├── media.js         # Fills photo slots on Home, About, Programmes, Impact
         ├── projects.js      # Projects page
+        ├── courses.js       # Upcoming and previous courses
         ├── gallery.js       # Gallery filters and paging
         ├── news.js          # News page
         └── forms.js         # Contact / Get involved forms
@@ -64,6 +66,7 @@ Dynamic sections load live from WordPress so the team can manage them in `wp-adm
 |---------|-----------------|
 | News & Highlights | `GET /wp-json/wp/v2/posts` |
 | Gallery | `GET /wp-json/wp/v2/media?media_type=image` |
+| Courses | Previous-course flyer programmes in `projects-data.js`, plus posts in the WordPress category `courses` |
 
 All requests are read-only and fail gracefully — if the API is unreachable the
 section shows a friendly placeholder instead of breaking the page.
