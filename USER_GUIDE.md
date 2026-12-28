@@ -45,7 +45,7 @@ BMICH 27 July | home | hero
 | `Kolonna` | Yes | Community Policing Workshop | No | No |
 | `Negombo \| home` | Yes | Crime Prevention Awareness Workshop | Yes | No |
 | `BMICH 27 July \| home \| hero` | Yes | Membership Workshop | Yes | Yes |
-| *(empty)* | Yes | No | No | No |
+| *(empty)* | No | No | No | No |
 
 ### Good project names (keep spelling consistent)
 
@@ -56,6 +56,7 @@ BMICH 27 July | home | hero
 - `BMICH Recognition` *(Grand Recognition Ceremony)*
 - `Dehiovita` *(Domestic Violence Prevention Awareness Workshop)*
 - `Lakma Medura` *(Crime Prevention Training Workshop)*
+- `NavaDisha` *(International Conference on Youth Crime Prevention and Rehabilitation, India)*
 - `Maris Stella` *(Youth Educational and Awareness Programme)*
 - `Wanatha Research` *(Domestic Violence Among Urban Slum Dwellers study)*
 
@@ -63,10 +64,11 @@ Use the **exact same** name for every photo in that project.
 
 ### Photos linked by file name
 
-Two projects also pick up photos by their WordPress **Title**, so these need no Alt Text:
+Three projects also pick up photos by their WordPress **Title**, so these need no Alt Text:
 
 | Title | Project |
 |-------|---------|
+| `india (1)`, `india (2)`, ... | International Conference on Youth Crime Prevention and Rehabilitation |
 | `Schoolevent (1)`, `Schoolevent (2)`, … | Youth Educational and Awareness Programme |
 | `research (1)`, `research (2)`, … | Domestic Violence Among Urban Slum Dwellers study |
 
@@ -98,10 +100,9 @@ If a photo has a project name in its Alt Text, the Alt Text is used instead. For
 ## 4. Where images appear on the site
 
 ### Gallery page (`/gallery`)
-- Shows real IOCPR programme photos
+- Shows IOCPR programme photos one project at a time, with a button for each project
 - Hides old theme/demo stock images
-- Does not require special flags (project name optional)
-- Photos with a project name also appear under that project's filter button
+- A photo appears only if it is linked to a project. To show a photo that is missing, set its Alt Text to the **project name**
 - If the same photo was uploaded twice, only one copy is shown
 
 ### Projects page (`/projects`)

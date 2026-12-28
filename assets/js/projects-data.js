@@ -1,15 +1,68 @@
 /* IOCPR projects — the single source for the Projects page, the Home page
    preview, the News page fallback and Gallery filter names.
    - altKey : the WordPress Alt Text that links photos to this project
+   - label  : the short project name on the Gallery filter buttons
    - coverId: preferred first photo (WordPress media ID). If that photo is
               removed, the first matching photo is used instead.
    - photoTitle: optional. Also links photos that have no project in their Alt
-              Text but are titled with this word and a number, e.g. "research (4)"
-   - story  : optional full write-up (en / si), opened from the project card */
+              Text but are titled with this word, e.g. "research (4)" or "india"
+   - story  : optional full write-up (en / si), opened from the project card.
+              A list inside the body is [[name, role], ...] */
 window.IOCPR_PROJECTS = [
+  {
+    name: "International Conference on Youth Crime Prevention and Rehabilitation",
+    altKey: "NavaDisha",
+    label: "NavaDisha Conference, Bengaluru",
+    photoTitle: "india",
+    tag: "International conference",
+    blurb:
+      "NavaDisha – Global Dialogue on Justice & Reintegration, convened by IOCPR with the Commonwealth Youth Council (CYC) and EIMR Business School, brought together judicial authorities, senior law enforcement officials, academics and youth representatives.",
+    meta: "23–26 October 2026 · Bengaluru, Karnataka, India",
+    story: {
+      en: {
+        title: "NavaDisha - Global Dialogue on Justice & Reintegration",
+        body: [
+          "The International Organization for Crime Prevention and Rehabilitation (IOCPR), in collaboration with the Commonwealth Youth Council (CYC) and EIMR Business School, Bengaluru, successfully convened the International Conference on Youth Crime Prevention and Rehabilitation, under the theme “NavaDisha - Global Dialogue on Justice & Reintegration,” from 23-26 October 2026 in Bengaluru, Karnataka, India.",
+          "Bringing together distinguished international dignitaries, judicial authorities, senior law enforcement officials, policymakers, legal professionals, academics, development practitioners and youth representatives, the conference provided an important platform for meaningful dialogue, knowledge exchange and international cooperation on contemporary challenges in youth crime prevention and rehabilitation.",
+          "The conference featured distinguished keynote addresses and special sessions by an eminent panel of speakers, including:",
+          [
+            ["Hon’ble Justice Dixit Krishna Shripad", "Former Judge of the High Courts of Karnataka and Orissa."],
+            ["Shri Bhaskar Rao, IPS (Retd.)", "Former Commissioner of Police, Bengaluru City, and Vice President of the Indian Red Cross Society, Karnataka Branch."],
+            ["Shri Alok Kumar, IPS", "Director General of Police, Prisons & Correctional Services."],
+            ["Adv. Madhukar Deshpande", "Prominent Civil and Consumer Litigator and Legal Educator."],
+            ["Dr. Nakshatra R. Gola", "Founder, Nammane Summane Welfare Trust."],
+          ],
+          "The programme also provided a platform to recognise the contributions and participation of official delegates representing different countries and institutions, strengthening the spirit of international solidarity and shared responsibility.",
+          "Through discussions on restorative justice, rehabilitation, social reintegration, institutional collaboration and youth empowerment, NavaDisha 2026 reaffirmed the importance of moving beyond punitive approaches towards more inclusive, preventive and rehabilitative justice systems.",
+          "The conference marked another meaningful step towards strengthening international partnerships and advancing a collective vision in which young people are empowered not only to avoid pathways to crime but also to access opportunities for rehabilitation, dignity and meaningful reintegration into society.",
+          "Together, let us shape a new direction for justice, rehabilitation and a safer, more inclusive future for young people.",
+        ],
+      },
+      si: {
+        title: "NavaDisha - යුක්තිය සහ සමාජගත කිරීම පිළිබඳ ව වූ ගෝලීය සංවාදය",
+        body: [
+          "අපරාධ නිවාරණ සහ පුනරුත්ථාපන ජාත්‍යන්තර සංවිධානය (IOCPR), පොදුරාජ්‍ය මණ්ඩලීය තරුණ කවුන්සිලය (CYC) සහ ඉන්දියාවේ බැංගලෝර්හි EIMR Business School සමඟ එක්ව සංවිධානය කළ “NavaDisha - යුක්තිය සහ සමාජගත කිරීම පිළිබඳ ව වූ ගෝලීය සංවාදය” යන තේමාව යටතේ පැවැත්වූ තරුණ අපරාධ වැළැක්වීම සහ පුනරුත්ථාපනය පිළිබඳ ජාත්‍යන්තර සමුළුව 2026 ඔක්තෝබර් මස 23 සිට 26 දක්වා ඉන්දියාවේ කර්ණාටක ප්‍රාන්තයේ බැංගලෝර් නගරයේදී ඉතාමත් සාර්ථකව පැවැත්විණි.",
+          "ජාත්‍යන්තරව කීර්තියට පත් සම්භාවනීය ආරාධිතයන්, අධිකරණ ක්ෂේත්‍රයේ ප්‍රමුඛයන්, නීතිය ක්‍රියාත්මක කිරීම පිළිබඳ ජ්‍යෙෂ්ඨ නිලධාරීන්, ප්‍රතිපත්ති සම්පාදකයන්, නීතිවේදීන්, විද්වතුන්, තරුණ සංවර්ධන ක්ෂේත්‍රයේ ප්‍රවීණයන් සහ තරුණ නියෝජිතයන් රැසකගේ සහභාගීත්වයෙන් පැවැති මෙම සමුළුව, තරුණ අපරාධ වැළැක්වීම සහ පුනරුත්ථාපනය සම්බන්ධයෙන් වර්තමානයේ පවතින අභියෝග පිළිබඳ ඵලදායී සංවාදයක නිරත වීමටත්, දැනුම හා අත්දැකීම් හුවමාරු කර ගැනීමටත්, ජාත්‍යන්තර සහයෝගීතාව ශක්තිමත් කිරීමටත් වැදගත් වේදිකාවක් බවට පත්විය.",
+          "සමුළුවේ ප්‍රධාන දේශන සහ විශේෂ සැසි සඳහා පහත සඳහන් විද්වතුන් සහ ප්‍රවීණයන් ඇතුළු සම්භාවනීය පිරිසක් එක්වූහ.",
+          [
+            ["ගරු විනිසුරු දික්සිත් ක්‍රිෂ්ණා ශ්‍රීපාද් මහතා", "කර්ණාටක සහ ඔරිස්සා මහාධිකරණවල හිටපු විනිසුරු"],
+            ["ශ්‍රී භාස්කර් රාඕ මහතා, IPS (විශ්‍රාමික)", "බැංගලෝර් නගරයේ හිටපු පොලිස් කොමසාරිස්වරයා සහ ඉන්දීය රතු කුරුස සංගමයේ කර්ණාටක ශාඛාවේ උප සභාපතිවරයා"],
+            ["ශ්‍රී ආලෝක් කුමාර් මහතා, IPS", "පොලිස් සහ බන්ධනාගාර සේවා පිළිබඳ අධ්‍යක්ෂ ජනරාල්වරයා"],
+            ["නීතිඥ මධුකර් දේශ්පාණ්ඩේ මහතා", "සිවිල් සහ පාරිභෝගික නඩු කටයුතු පිළිබඳ ප්‍රවීණ නීතිඥ"],
+            ["ආචාර්ය නක්ෂත්‍රා ආර්. ගෝලා මහත්මිය", "Nammane Summane Welfare Trust හි නිර්මාතෘවරිය."],
+          ],
+          "තවද, විවිධ රටවල් සහ ආයතන නියෝජනය කරමින් සහභාගී වූ නිල නියෝජිතයන්ගේ දායකත්වය සහ සහභාගීත්වය ඇගයීමට ද මෙම වැඩසටහන අවස්ථාවක් සලසා දුන් අතර, එමඟින් ජාත්‍යන්තර සහයෝගීතාව, සහෝදරත්වය සහ සාමූහික වගකීම පිළිබඳ හැඟීම තවදුරටත් ශක්තිමත් විය.",
+          "ප්‍රතිස්ථාපන යුක්තිය, පුනරුත්ථාපනය, සමාජය තුළ යළි ඒකාබද්ධ කිරීම, ආයතනික සහයෝගීතාව සහ තරුණ සවිබල ගැන්වීම වැනි වැදගත් ක්ෂේත්‍ර ඔස්සේ පැවැති සංවාද මඟින්, දඬුවම් මූලික කරගත් ප්‍රවේශයන්ගෙන් ඔබ්බට ගොස්, අපරාධ වැළැක්වීම සහ පුනරුත්ථාපනය කේන්ද්‍ර කරගත් ක්‍රමවේදයක් වෙත යොමුවීමේ වැදගත්කම මෙම සමුළුව තුළින් අවධාරණය කරන ලදී.",
+          "ජාත්‍යන්තර සහයෝගීතාව තවදුරටත් ශක්තිමත් කිරීම තුළින් අපරාධ කෙරෙහි යොමුවීමෙන් තරුණ පරපුර වළක්වා ගැනීම පමණක් නොව, ඔවුන් පුනරුත්ථාපනය සඳහා යොමුකිරීම, ඔවුන්ට ගෞරවාන්විත ජීවිතයක් ලබාදෙමින් සමාජය තුළ අර්ථවත් ලෙස යළි ඒකාබද්ධ වීම සඳහා අවස්ථා උදාකර දෙන සාමූහික ප්‍රයත්නයක තවත් එක් වැදගත් පියවරක් මෙම සමුළුව තුළින් සනිටුහන් කළේය.",
+          "තරුණ පරපුර වෙනුවෙන් වඩාත් සුරක්ෂිත වූ අනාගතයක් උදෙසා, අපරාධ වැළැක්වීම, පුනරුත්ථාපනය, යුක්තිය හා සාධාරණත්වය කේන්ද්‍ර කරගත් අනාගතයක් ගොඩනැගීමට කලාපීය සහයෝගීතාවක් ගොඩනැගීම මෙම ජාත්‍යන්තර සමුළුවේ ප්‍රධානතම අරමුණක් විය.",
+        ],
+      },
+    },
+  },
   {
     name: "Youth Educational and Awareness Programme",
     altKey: "Maris Stella",
+    label: "Maris Stella Youth Programme",
     photoTitle: "Schoolevent",
     coverId: 219,
     tag: "Youth & education",
@@ -40,6 +93,7 @@ window.IOCPR_PROJECTS = [
   {
     name: "Domestic Violence Among Urban Slum Dwellers and Its Contributing Factors",
     altKey: "Wanatha Research",
+    label: "Domestic Violence Research, Wanatha",
     photoTitle: "research",
     coverId: 241,
     tag: "Research",
@@ -76,6 +130,7 @@ window.IOCPR_PROJECTS = [
   {
     name: "Special Membership Development Workshop",
     altKey: "BMICH 27 July",
+    label: "Membership Development Workshop",
     coverId: 84,
     tag: "Membership",
     blurb:
@@ -85,6 +140,7 @@ window.IOCPR_PROJECTS = [
   {
     name: "Community Policing Workshop",
     altKey: "Kolonna",
+    label: "Community Policing Workshop",
     coverId: 154,
     tag: "Prevention",
     blurb:
@@ -94,6 +150,7 @@ window.IOCPR_PROJECTS = [
   {
     name: "Crime Prevention Awareness Workshop",
     altKey: "Negombo",
+    label: "Crime Prevention Awareness Workshop",
     coverId: 24,
     tag: "Prevention",
     blurb:
@@ -103,6 +160,7 @@ window.IOCPR_PROJECTS = [
   {
     name: "Crime Prevention and Rehabilitation Training Workshop",
     altKey: "Sambuddha Jayanthi",
+    label: "Crime Prevention and Rehabilitation Training",
     coverId: 48,
     tag: "Training",
     blurb:
@@ -112,6 +170,7 @@ window.IOCPR_PROJECTS = [
   {
     name: "Grand Recognition Ceremony",
     altKey: "BMICH Recognition",
+    label: "Grand Recognition Ceremony",
     coverId: 58,
     tag: "Recognition",
     blurb:
@@ -121,6 +180,7 @@ window.IOCPR_PROJECTS = [
   {
     name: "Domestic Violence Prevention Awareness Workshop",
     altKey: "Dehiovita",
+    label: "Domestic Violence Prevention Workshop",
     coverId: 9,
     tag: "Prevention",
     blurb:
@@ -130,6 +190,7 @@ window.IOCPR_PROJECTS = [
   {
     name: "Crime Prevention Training Workshop",
     altKey: "Lakma Medura",
+    label: "Crime Prevention Training Workshop",
     coverId: 50,
     tag: "Training",
     blurb:
@@ -144,12 +205,12 @@ window.IOCPR_PROJECTS = [
   /* Find a project from a photo's Alt Text name (short key or full title). */
   window.IOCPR_PROJECTS.match = (name) => {
     const k = key(name);
-    return k ? window.IOCPR_PROJECTS.find((p) => key(p.altKey) === k || key(p.name) === k) || null : null;
+    return k ? window.IOCPR_PROJECTS.find((p) => key(p.altKey) === k || key(p.name) === k) || window.IOCPR_PROJECTS.matchTitle(name) : null;
   };
 
   /* Find a project from a photo's WordPress title, e.g. "Schoolevent (12)". */
   window.IOCPR_PROJECTS.matchTitle = (title) => {
-    const word = (/^([a-z]+)[\s_(-]*\d+[\s)]*$/i.exec(String(title || "").trim()) || [])[1]?.toLowerCase();
+    const word = (/^([a-z]+)[\s_(-]*\d*[\s)]*$/i.exec(String(title || "").trim()) || [])[1]?.toLowerCase();
     return word ? window.IOCPR_PROJECTS.find((p) => p.photoTitle?.toLowerCase() === word) || null : null;
   };
   const photoNumber = (m) => Number((/(\d+)\D*$/.exec(m.title) || [])[1]) || Infinity;

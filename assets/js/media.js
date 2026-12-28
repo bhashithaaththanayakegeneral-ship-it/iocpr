@@ -20,8 +20,9 @@
 
   /* Project previews: text shows at once, photos follow. */
   const work = document.querySelector("[data-work]");
-  const featured = work ? PROJECTS.slice(0, parseInt(work.dataset.work, 10) || 3) : [];
-  if (work) {
+  const workCount = work ? parseInt(work.dataset.work, 10) || 3 : 0;
+  let featured = PROJECTS.slice(0, workCount);
+  const showWork = () => {
     work.innerHTML = featured
       .map((p) => `
         <a class="work__item" href="projects.html#${p.slug}">
@@ -29,7 +30,8 @@
           <div><h3>${UI.esc(p.name)}</h3><p>${UI.esc(p.meta)}</p></div>
         </a>`)
       .join("");
-  }
+  };
+  if (work) showWork();
 
   const place = (el, hit) => {
     if (!hit) return;
@@ -64,6 +66,11 @@
       place(el, test && media.find((m) => test.test(m.project)));
     });
 
+    /* A project whose photos are not uploaded yet gives its place to the next one. */
+    if (featured.some((p) => !PROJECTS.photos(p, media).length)) {
+      featured = PROJECTS.filter((p) => PROJECTS.photos(p, media).length).slice(0, workCount);
+      showWork();
+    }
     featured.forEach((p) => {
       const photo = PROJECTS.photos(p, media)[0];
       const slot = work.querySelector(`[data-work-photo="${p.slug}"]`);

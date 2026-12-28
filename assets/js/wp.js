@@ -55,8 +55,8 @@
      Drops Woo placeholders, Avada/theme demo stock, and brand logo assets. */
   const isGalleryWorthy = (url) => {
     if (!url) return false;
-    // Real IOCPR uploads live under 2026/; theme demo stock is under 2025/
-    if (!/\/uploads\/2026\//i.test(url)) return false;
+    // Real IOCPR uploads live under 2026/ and later; theme demo stock is under 2025/
+    if (!(Number((/\/uploads\/(\d{4})\//i.exec(url) || [])[1]) >= 2026)) return false;
     if (/woocommerce-placeholder/i.test(url)) return false;
     if (/IOCRP-scaled|favicon|logo/i.test(url)) return false;
     return true;

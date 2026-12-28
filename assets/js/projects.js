@@ -24,6 +24,9 @@
   ).join("");
 
   /* Full write-ups open in one shared reader dialog. */
+  const block = (b) => Array.isArray(b)
+    ? `<ul class="reader__list">${b.map(([name, role]) => `<li><b>${esc(name)}</b>${esc(role)}</li>`).join("")}</ul>`
+    : `<p>${esc(b)}</p>`;
   const reader = document.createElement("dialog");
   reader.className = "reader";
   reader.setAttribute("aria-labelledby", "storyTitle");
@@ -37,7 +40,7 @@
     reader.lang = lang;
     reader.innerHTML = `
       <div class="reader__bar"><h2 id="storyTitle">${esc(title)}</h2><button type="button" class="icon-btn" data-close aria-label="${lang === "si" ? "වසන්න" : "Close story"}">${icon("close")}</button></div>
-      <div class="reader__body">${body.map((t) => `<p>${esc(t)}</p>`).join("")}</div>`;
+      <div class="reader__body">${body.map(block).join("")}</div>`;
     reader.showModal();
     reader.scrollTop = 0;
   });

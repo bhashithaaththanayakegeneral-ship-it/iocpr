@@ -1,5 +1,6 @@
-/* Gallery — every programme photo from the WordPress media library, with
-   project filters, a full-screen viewer and "show more" paging. */
+/* Gallery — programme photos from the WordPress media library, one project at
+   a time, with a full-screen viewer and "show more" paging. Photos that are
+   not linked to a project are not shown. */
 (function () {
   const mount = document.querySelector("[data-gallery]");
   if (!mount) return;
@@ -37,12 +38,11 @@
   }
 
   function select(slug) {
-    const project = PROJECTS.find((p) => p.slug === slug);
-    list = project ? PROJECTS.photos(project, all) : all;
+    list = PROJECTS.photos(PROJECTS.find((p) => p.slug === slug), all);
     shown = 0;
     mount.innerHTML = "";
     addPage();
-    filters.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.slug === (project?.slug || ""))));
+    filters.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.slug === slug)));
   }
 
   mount.addEventListener("click", (e) => {
@@ -57,14 +57,14 @@
 
   (async () => {
     all = await window.WP.mediaForGallery();
-    if (!all.length) {
+    const tabs = PROJECTS.filter((p) => PROJECTS.photos(p, all).length);
+    if (!tabs.length) {
       mount.outerHTML = `<div class="empty"><h2>Photos are unavailable right now</h2><p>Please try again in a few minutes, or read about our work on the projects page.</p><a class="btn btn--primary" href="projects.html">See our projects</a></div>`;
       return;
     }
-    const tabs = PROJECTS.filter((p) => PROJECTS.photos(p, all).length);
-    filters.innerHTML = [["", "All photos"], ...tabs.map((p) => [p.slug, p.altKey])]
-      .map(([slug, label]) => `<button type="button" class="filter" data-slug="${slug}" aria-pressed="false">${esc(label)}</button>`)
+    filters.innerHTML = tabs
+      .map((p) => `<button type="button" class="filter" data-slug="${p.slug}" aria-pressed="false">${esc(p.label || p.name)}</button>`)
       .join("");
-    select("");
+    select(tabs[0].slug);
   })();
 })();
