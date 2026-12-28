@@ -16,8 +16,11 @@
       cache: "no-store",
       headers: { Accept: "application/json" },
     });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    return await res.json();
+    if (!res.ok) throw Object.assign(new Error("HTTP " + res.status), { status: res.status });
+    const data = await res.json();
+    /* WordPress reports the page count, so callers can fetch the rest in parallel. */
+    if (Array.isArray(data)) data.totalPages = parseInt(res.headers.get("X-WP-TotalPages"), 10) || 0;
+    return data;
   }
 
   async function get(path, params, retries = 2) {
@@ -27,6 +30,7 @@
         return await getOnce(path, params);
       } catch (err) {
         lastErr = err;
+        if (err.status >= 400 && err.status < 500) break; /* retrying will not help */
         if (attempt < retries) await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
       }
     }
@@ -44,6 +48,8 @@
     return t.value;
   };
   const strip = (html) => decode((html || "").replace(/<[^>]*>/g, "")).trim();
+
+  const shorten = (s, max) => (s.length <= max ? s : s.slice(0, max).replace(/\s+\S*$/, "") + "…");
 
   /* Only keep real IOCPR programme photos.
      Drops Woo placeholders, Avada/theme demo stock, and brand logo assets. */
@@ -112,8 +118,8 @@
         return;
       }
 
-      /* Plain hero */
-      if (/^hero$/i.test(lower)) {
+      /* Plain hero (and any other hero-N, which has no slot of its own) */
+      if (/^hero(-\d+)?$/i.test(lower)) {
         flags.push("hero");
         return;
       }
@@ -133,17 +139,67 @@
     };
   };
 
+  /* Camera and phone file names make poor alt text for screen readers. */
+  const altFor = (project, title) => {
+    const known = window.IOCPR_PROJECTS?.match(project);
+    if (known) return `${known.name}, ${known.altKey}`;
+    if (project) return project;
+    if (!title || /^(photo|img|image|whatsapp|dsc|screenshot)\b|^\W*\d|\d{4,}|_n$/i.test(title)) return "IOCPR programme photo";
+    return title;
+  };
+
+  const srcsetFor = (m) => {
+    const d = m.media_details || {};
+    const list = ["medium", "medium_large", "large", "1536x1536"]
+      .map((k) => d.sizes?.[k])
+      .filter((s) => s?.source_url && s.width)
+      .map((s) => `${s.source_url} ${s.width}w`);
+    if (list.length && d.width && d.width <= 1600) list.push(`${m.source_url} ${d.width}w`);
+    return list.join(", ");
+  };
+
+  /* The library holds many photos uploaded twice (WordPress adds "-1" to the
+     second file name). Keep one copy, preferring the one with an Alt Text. */
+  const dedupe = (items) => {
+    const kept = [];
+    const seen = new Map();
+    items.forEach((m) => {
+      const file = m.src.split("/").pop().replace(/\.\w+$/, "").toLowerCase();
+      const keys = m.width
+        ? [`${m.width}x${m.height}:${m.bytes}`, `${m.width}x${m.height}:${file.replace(/-1$/, "")}`]
+        : [m.src];
+      const at = keys.map((k) => seen.get(k)).find((i) => i !== undefined);
+      if (at === undefined) {
+        keys.forEach((k) => seen.set(k, kept.length));
+        kept.push(m);
+        return;
+      }
+      keys.forEach((k) => seen.set(k, at));
+      const old = kept[at];
+      const score = (x) => (x.project ? 2 : 0) + (x.flags.length ? 1 : 0);
+      if (score(m) > score(old)) kept[at] = m;
+    });
+    return kept;
+  };
+
   const mapMedia = (m) => {
     const rawAlt = strip(m.alt_text || "");
     const meta = parseAltMeta(rawAlt);
-    const reserved = isReservedAlt(meta.project);
+    const title = strip(m.title?.rendered);
+    /* Alt Text decides the project; numbered titles such as "research (4)" are the fallback. */
+    const project = meta.project || window.IOCPR_PROJECTS?.matchTitle(title)?.altKey || "";
+    const reserved = isReservedAlt(project);
     return {
       id: m.id,
       src: m.source_url,
+      srcset: srcsetFor(m),
+      width: m.media_details?.width || 0,
+      height: m.media_details?.height || 0,
+      bytes: m.media_details?.filesize || 0,
       thumb: m.media_details?.sizes?.medium_large?.source_url
         || m.media_details?.sizes?.large?.source_url
         || m.source_url,
-      project: meta.project,
+      project,
       flags: meta.flags,
       home: meta.home && !reserved,
       hero: meta.hero && !reserved,
@@ -151,8 +207,8 @@
       homeFeaturedRank: meta.homeFeaturedRank || 0,
       aboutHero: !!meta.aboutHero,
       reserved,
-      alt: meta.project || strip(m.title?.rendered) || "IOCPR gallery image",
-      title: strip(m.title?.rendered) || "",
+      alt: altFor(project, title),
+      title,
       date: m.date || "",
     };
   };
@@ -169,7 +225,8 @@
         _fields: "id,slug,date,link,title,excerpt,_links,_embedded",
       });
       if (!Array.isArray(data)) return [];
-      return data.map((p) => {
+      /* "Hello world!" is the sample post every new WordPress install creates. */
+      return data.filter((p) => p.slug !== "hello-world").map((p) => {
         const media = p._embedded?.["wp:featuredmedia"]?.[0];
         const terms = p._embedded?.["wp:term"]?.[0] || [];
         return {
@@ -177,7 +234,7 @@
           link: p.link,
           date: p.date,
           title: strip(p.title?.rendered),
-          excerpt: strip(p.excerpt?.rendered).slice(0, 160),
+          excerpt: shorten(strip(p.excerpt?.rendered), 180),
           image: media?.source_url || null,
           category: terms[0]?.name ? decode(terms[0].name) : "News",
         };
@@ -203,24 +260,23 @@
     async mediaAll() {
       if (mediaAllPromise) return mediaAllPromise;
       mediaAllPromise = (async () => {
-        const all = [];
-        const pageSize = 100;
-        for (let page = 1; page <= 20; page++) {
-          const data = await get("/wp/v2/media", {
-            per_page: pageSize,
+        const load = (page) =>
+          get("/wp/v2/media", {
+            per_page: 100,
             page,
             media_type: "image",
             _fields: "id,source_url,alt_text,title,media_details,date",
           });
-          if (!Array.isArray(data) || !data.length) break;
-          all.push(
-            ...data
-              .filter((m) => m.source_url && isGalleryWorthy(m.source_url))
-              .map(mapMedia)
-          );
-          if (data.length < pageSize) break;
-        }
-        return all;
+        const first = await load(1);
+        if (!first) { mediaAllPromise = null; return []; }
+        const pages = Math.min(first.totalPages || 1, 20);
+        const rest = await Promise.all(Array.from({ length: pages - 1 }, (_, i) => load(i + 2)));
+        return dedupe(
+          [first, ...rest]
+            .flatMap((data) => (Array.isArray(data) ? data : []))
+            .filter((m) => m.source_url && isGalleryWorthy(m.source_url))
+            .map(mapMedia)
+        );
       })();
       try {
         return await mediaAllPromise;
@@ -235,25 +291,6 @@
     async mediaForGallery(perPage = 0) {
       const imgs = perPage > 0 ? await this.media(perPage) : await this.mediaAll();
       return imgs.filter((m) => !m.reserved);
-    },
-
-    /* Group gallery images by WordPress Alt Text (= project name).
-       Returns [{ name, slug, images: [...] }, ...] sorted by name. */
-    async mediaByProject() {
-      const imgs = await this.mediaAll();
-      const map = new Map();
-      imgs.forEach((img) => {
-        const name = img.project || normalizeProject(img.alt);
-        if (!name || img.reserved) return;
-        if (/^hero-f\d+$/i.test(name)) return;
-        if (/^hero-[12]$/i.test(name)) return;
-        const key = name.toLowerCase();
-        if (!map.has(key)) {
-          map.set(key, { name, slug: key.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), images: [] });
-        }
-        map.get(key).images.push(img);
-      });
-      return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
     },
 
     /* Images for homepage supporting sections: only | home / | hero (no untagged fallback). */
@@ -278,14 +315,6 @@
           return 0;
         });
       return limit > 0 ? heroes.slice(0, limit) : heroes;
-    },
-
-    /* Single reserved slot image by exact Alt (e.g. lawlady). */
-    async mediaByAlt(alt) {
-      const want = String(alt || "").trim().toLowerCase();
-      if (!want) return null;
-      const imgs = await this.mediaAll();
-      return imgs.find((m) => String(m.project || m.alt || "").trim().toLowerCase() === want) || null;
     },
 
     /* About story carousel — only hero-1 then hero-2. */

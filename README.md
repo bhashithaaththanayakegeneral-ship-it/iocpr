@@ -18,27 +18,38 @@ Modern, responsive website for the **International Organization for Crime Preven
 iocpr-web/
 ├── USER_GUIDE.md         # How to upload & tag images in WordPress
 ├── index.html            # Home
-├── about.html            # Mission, vision, pillars, values
+├── about.html            # Story, mission, vision, values, leadership messages
 ├── programs.html         # The six core programmes
-├── projects.html         # Featured initiatives
+├── projects.html         # Projects with photo carousels
 ├── impact.html           # How impact is measured
 ├── gallery.html          # Live photo gallery (WordPress media)
 ├── news.html             # Live news feed (WordPress posts)
-├── get-involved.html     # Volunteer / partner / fundraise
-├── donate.html           # Donation form
+├── get-involved.html     # Volunteer / partner / fundraise form
 ├── contact.html          # Contact form + map
 ├── 404.html              # Not-found page
 ├── vercel.json           # Clean URLs, caching & security headers
 └── assets/
+    ├── icons.svg         # Icon set, used as icons.svg#name
     ├── css/styles.css    # Full design system
     └── js/
-        ├── config.js     # Site config + WordPress base URL
-        ├── wp.js         # WordPress REST client (posts, media, pages)
-        ├── ui.js         # Shared header/footer, nav, reveal, counters
-        ├── news.js       # Renders posts into [data-news] grids
-        ├── gallery.js    # Renders media into the [data-gallery] masonry + lightbox
-        └── forms.js      # Contact / volunteer / donate form handling
+        ├── config.js        # Site config, contact details, social links
+        ├── i18n.js          # English / Sinhala strings
+        ├── projects-data.js # Project titles and descriptions (edit projects here)
+        ├── wp.js            # WordPress REST client (posts, media)
+        ├── ui.js            # Header/footer, menu, carousel, lightbox, dialogs
+        ├── media.js         # Fills photo slots on Home, About, Programmes, Impact
+        ├── projects.js      # Projects page
+        ├── gallery.js       # Gallery filters and paging
+        ├── news.js          # News page
+        └── forms.js         # Contact / Get involved forms
 ```
+
+When you change a CSS or JS file, raise the `?v=` number on its links in every
+HTML page so returning visitors get the new version.
+
+**Colour use:** `--brand` and `--accent` are too light for text on white. Use
+`--brand-900` for links and buttons, and keep the light blues for shapes and dark
+backgrounds.
 
 The header and footer are injected by `ui.js` into the `#site-header` / `#site-footer`
 placeholders, so the navigation stays consistent across every page — edit it in one place.
@@ -53,7 +64,6 @@ Dynamic sections load live from WordPress so the team can manage them in `wp-adm
 |---------|-----------------|
 | News & Highlights | `GET /wp-json/wp/v2/posts` |
 | Gallery | `GET /wp-json/wp/v2/media?media_type=image` |
-| (optional) page prose | `GET /wp-json/wp/v2/pages?slug=…` |
 
 All requests are read-only and fail gracefully — if the API is unreachable the
 section shows a friendly placeholder instead of breaking the page.
@@ -115,11 +125,12 @@ vercel --prod # production
 
 ## Forms
 
-`forms.js` currently shows a confirmation client-side (no data is sent yet). To make
-the contact / volunteer / donate forms deliver real submissions, wire the `submit`
-handler in [`assets/js/forms.js`](assets/js/forms.js) to one of:
+The Contact and Get involved forms post to **Contact Form 7** on the WordPress
+site, using the form ID in `config.js` (`CF7.formId`). The form there needs the
+fields `your-name`, `your-email`, `your-subject` and `your-message`.
 
-- a WordPress form plugin REST endpoint (Contact Form 7, WPForms, Fluent Forms), or
-- a serverless function / form service (Vercel Functions, Formspree, etc.).
+> The Contact Form 7 plugin must be installed and active on the WordPress site.
+> To check, open `https://iocpr.online/wp-json/` and look for `contact-form-7/v1`.
 
-For real donations, connect the donate form to a payment provider (Stripe, PayHere, etc.).
+If WordPress cannot accept a message, the visitor is told it was not sent and is
+offered a button that opens the same message in their email app.

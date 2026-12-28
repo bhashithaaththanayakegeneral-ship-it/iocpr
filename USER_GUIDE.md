@@ -56,8 +56,22 @@ BMICH 27 July | home | hero
 - `BMICH Recognition` *(Grand Recognition Ceremony)*
 - `Dehiovita` *(Domestic Violence Prevention Awareness Workshop)*
 - `Lakma Medura` *(Crime Prevention Training Workshop)*
+- `Maris Stella` *(Youth Educational and Awareness Programme)*
+- `Wanatha Research` *(Domestic Violence Among Urban Slum Dwellers study)*
 
 Use the **exact same** name for every photo in that project.
+
+### Photos linked by file name
+
+Two projects also pick up photos by their WordPress **Title**, so these need no Alt Text:
+
+| Title | Project |
+|-------|---------|
+| `Schoolevent (1)`, `Schoolevent (2)`, … | Youth Educational and Awareness Programme |
+| `research (1)`, `research (2)`, … | Domestic Violence Among Urban Slum Dwellers study |
+
+If a photo has a project name in its Alt Text, the Alt Text is used instead. For a
+**different** school event or research project, use a new file name so the photos do not mix.
 
 ---
 
@@ -87,16 +101,26 @@ Use the **exact same** name for every photo in that project.
 - Shows real IOCPR programme photos
 - Hides old theme/demo stock images
 - Does not require special flags (project name optional)
+- Photos with a project name also appear under that project's filter button
+- If the same photo was uploaded twice, only one copy is shown
 
 ### Projects page (`/projects`)
 - Groups photos by the **project name** (text before `|`)
-- Each project shows a **photo carousel** (swipe / prev–next)
+- Each project shows a **photo carousel** (swipe / prev–next); click a photo to enlarge it
 - Images with empty or generic alt are **not** listed as a project
 
 ### Home page (`/`)
-- Uses photos tagged with `home` for supporting sections
 - **Hero slider shows only photos tagged `hero`** (e.g. `Project Name | home | hero`)
 - Photos with only `| home` do **not** appear in the hero
+- "Our work on the ground" shows the first three projects, using their project photos
+
+### About and Impact pages
+- **About:** photos with the Alt Text `hero-1` and `hero-2`. Until those exist, the Home hero photos are used
+- **Impact:** the photo with the Alt Text `impact`. Until it exists, a Dehiovita photo is used
+
+### News page (`/news`)
+- Shows published WordPress posts. The sample "Hello world!" post is ignored
+- Until a real post is published, the page shows recent projects instead
 
 ---
 

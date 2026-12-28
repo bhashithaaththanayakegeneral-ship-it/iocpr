@@ -1,50 +1,70 @@
-/* Loads images from the WordPress media library into [data-gallery],
-   with a click-to-zoom lightbox.
-   - data-gallery="all" (or omit / 0) → every gallery-worthy image
-   - data-gallery="12" → limit to that count */
+/* Gallery — every programme photo from the WordPress media library, with
+   project filters, a full-screen viewer and "show more" paging. */
 (function () {
   const mount = document.querySelector("[data-gallery]");
   if (!mount) return;
+  const { esc, imgAttrs, lightbox } = window.IOCPR_UI;
+  const PROJECTS = window.IOCPR_PROJECTS;
+  const PAGE = 25;
 
-  const raw = (mount.dataset.gallery || "all").trim().toLowerCase();
-  const loadAll = raw === "" || raw === "all" || raw === "0";
-  const limit = loadAll ? 0 : parseInt(raw, 10) || 24;
+  const filters = document.querySelector("[data-gallery-filters]");
+  const more = document.querySelector("[data-gallery-more]");
+  const moreBtn = more.querySelector("button");
+  const count = more.querySelector("[data-gallery-count]");
 
-  mount.innerHTML = Array.from({ length: 9 })
-    .map((_, i) => `<div class="skeleton" style="height:${180 + (i % 3) * 60}px;margin-bottom:16px"></div>`).join("");
+  mount.innerHTML = '<div class="skeleton"></div>'.repeat(9);
 
-  /* lightbox */
-  const lb = document.createElement("div");
-  lb.className = "lightbox";
-  lb.innerHTML = `<button aria-label="Close">${window.ICONS?.close || "✕"}</button><img alt="" />`;
-  document.body.appendChild(lb);
-  const lbImg = lb.querySelector("img");
-  const closeLb = () => { lb.classList.remove("open"); document.body.style.overflow = ""; };
-  lb.addEventListener("click", (e) => { if (e.target !== lbImg) closeLb(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLb(); });
+  let all = [];
+  let list = [];
+  let shown = 0;
+
+  const captionOf = (m) => PROJECTS.match(m.project)?.name || "";
+
+  function addPage() {
+    const next = list.slice(shown, shown + PAGE);
+    mount.insertAdjacentHTML("beforeend", next
+      .map((m, i) => `
+        <button type="button" data-i="${shown + i}" aria-label="Enlarge photo ${shown + i + 1}: ${esc(m.alt)}">
+          <img ${imgAttrs(m, "(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 300px")} alt="" loading="lazy" decoding="async" />
+        </button>`)
+      .join(""));
+    const firstNew = mount.querySelector(`[data-i="${shown}"]`);
+    shown += next.length;
+    moreBtn.hidden = shown >= list.length;
+    count.textContent = `Showing ${shown} of ${list.length} photos`;
+    more.hidden = false;
+    return firstNew;
+  }
+
+  function select(slug) {
+    const project = PROJECTS.find((p) => p.slug === slug);
+    list = project ? PROJECTS.photos(project, all) : all;
+    shown = 0;
+    mount.innerHTML = "";
+    addPage();
+    filters.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.slug === (project?.slug || ""))));
+  }
+
+  mount.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-i]");
+    if (btn) lightbox(list.map((m) => ({ src: m.src, alt: m.alt, caption: captionOf(m) })), Number(btn.dataset.i));
+  });
+  moreBtn.addEventListener("click", () => addPage()?.focus({ preventScroll: true }));
+  filters.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (btn) select(btn.dataset.slug);
+  });
 
   (async () => {
-    let imgs = loadAll
-      ? await window.WP.mediaForGallery()
-      : await window.WP.mediaForGallery(limit);
-    if (!loadAll && imgs.length > limit) imgs = imgs.slice(0, limit);
-
-    if (!imgs.length) {
-      mount.innerHTML = `<p class="empty-note">Gallery images are being uploaded. Please check back soon.</p>`;
+    all = await window.WP.mediaForGallery();
+    if (!all.length) {
+      mount.outerHTML = `<div class="empty"><h2>Photos are unavailable right now</h2><p>Please try again in a few minutes, or read about our work on the projects page.</p><a class="btn btn--primary" href="projects.html">See our projects</a></div>`;
       return;
     }
-
-    mount.innerHTML = imgs
-      .map((m) => `<img src="${m.thumb}" data-full="${m.src}" alt="${m.alt}" loading="lazy" />`)
+    const tabs = PROJECTS.filter((p) => PROJECTS.photos(p, all).length);
+    filters.innerHTML = [["", "All photos"], ...tabs.map((p) => [p.slug, p.altKey])]
+      .map(([slug, label]) => `<button type="button" class="filter" data-slug="${slug}" aria-pressed="false">${esc(label)}</button>`)
       .join("");
-
-    mount.querySelectorAll("img").forEach((img) =>
-      img.addEventListener("click", () => {
-        lbImg.src = img.dataset.full;
-        lbImg.alt = img.alt;
-        lb.classList.add("open");
-        document.body.style.overflow = "hidden";
-      })
-    );
+    select("");
   })();
 })();

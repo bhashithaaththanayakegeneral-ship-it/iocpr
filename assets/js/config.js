@@ -12,15 +12,22 @@ window.IOCPR = {
     full: "International Organization for Crime Prevention and Rehabilitation",
     tagline: "A Hand to Reform, A World Without Crime.",
     email: "iocproffice@gmail.com",
-    phone: "0770023624 / 0770023654",
+    phones: [
+      { label: "077 002 3624", tel: "+94770023624" },
+      { label: "077 002 3654", tel: "+94770023654" },
+    ],
     address: "Himbutana, Battaramulla, Sri Lanka",
     logo: "https://iocpr.online/wp-content/uploads/2026/07/IOCRP-scaled-1.png",
+    logoSmall: "https://iocpr.online/wp-content/uploads/2026/07/IOCRP-scaled-1-150x150.png",
     founded: "2025",
+    /* The footer only shows links that point at a real profile, so replace
+       these bare addresses with full profile URLs to make them appear. */
     social: {
       facebook: "https://facebook.com/",
       instagram: "https://instagram.com/",
       linkedin: "https://linkedin.com/",
       youtube: "https://www.youtube.com/@iocprofficial",
     },
+    socialNames: { facebook: "Facebook", instagram: "Instagram", linkedin: "LinkedIn", youtube: "YouTube" },
   },
 };
